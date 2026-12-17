@@ -1,4 +1,4 @@
-// بحط كلمة سر 123456 لحسابات التجربة اللي بملف أروى (TEMP_HASH). للتجربة المحلية فقط.
+
 require('dotenv').config();
 const mysql = require('mysql2/promise');
 const bcrypt = require('bcryptjs');
