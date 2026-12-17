@@ -69,7 +69,7 @@ app.post('/auth/login', h(async (req, res) => {
   });
 }));
 
-// ---------- Users (admin) ----------
+
 app.get('/users', auth, allow('admin'), h(async (req, res) => {
   const [rows] = await db.query('SELECT user_id, name, email, role FROM users');
   res.json(rows);
@@ -89,7 +89,7 @@ app.delete('/users/:id', auth, allow('admin'), h(async (req, res) => {
   res.json({ ok: true });
 }));
 
-// ---------- Validation (NFR-4) ----------
+
 function parseSlot(src = {}) {
   const date = String(src.booking_date || '');
   const d = new Date(date + 'T00:00:00Z');
@@ -168,7 +168,7 @@ app.delete('/rooms/:id', auth, allow('admin'), h(async (req, res) => {
   res.json({ ok: true });
 }));
 
-// ---------- Booking Management + Conflict Checking (FR-3, FR-4) ----------
+
 async function inTransaction(work) {
   const c = await db.getConnection();
   try {
@@ -189,7 +189,7 @@ async function lockRoom(c, roomId) {
   if (!room) throw fail(404, 'القاعة غير موجودة');
 }
 
-// حسب تصميم أروى: الحجز الموافق عليه فقط هو اللي بسكر الوقت
+
 async function assertFree(c, roomId, date, start, end, exceptId = 0) {
   const [clash] = await c.query(
     `SELECT booking_id FROM bookings
@@ -239,7 +239,7 @@ app.put('/bookings/:id', auth, h(async (req, res) => {
   res.json({ ok: true });
 }));
 
-// الإلغاء ما بحذف الصف، بس بغير الحالة لـ cancelled
+
 app.delete('/bookings/:id', auth, h(async (req, res) => {
   const admin = req.user.role === 'admin';
   const [r] = await db.query(
@@ -276,7 +276,7 @@ app.post('/bookings/:id/approval', auth, allow('supervisor', 'admin'), h(async (
   res.json({ ok: true, status: decision });
 }));
 
-// ---------- Notifications (UC-8): محسوبة من الجداول، بدون جدول جديد ----------
+
 app.get('/notifications', auth, h(async (req, res) => {
   const [mine] = await db.query(
     `SELECT b.booking_id, a.decision, a.reason, a.decision_date, r.name AS room,
