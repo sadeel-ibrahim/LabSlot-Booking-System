@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LabSlot - Supervisor Approvals Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { display: flex; min-height: 100vh; background-color: #F4F7FB; color: #0F172A; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sidebar {
+      width: 260px; background: #0B1120; color: #F8FAFC;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 28px 18px; flex-shrink: 0; transition: transform 0.3s ease;
+    }
+    .brand-row { display: flex; align-items: center; justify-content: space-between; padding: 0 10px 24px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px; height: 40px; background: rgba(100, 127, 188, 0.22);
+      border: 1px solid rgba(145, 173, 200, 0.35); border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; color: #91ADC8;
+    }
+    .brand-text h2 { font-size: 19px; font-weight: 700; color: #FFFFFF; }
+    .brand-text span { font-size: 11.5px; color: #94A3B8; display: block; }
+    .close-sidebar-btn { display: none; background: rgba(255,255,255,0.08); border: none; color: #FFFFFF; width: 34px; height: 34px; border-radius: 8px; font-size: 18px; cursor: pointer; }
+
+    .nav-group-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; color: #64748B; font-weight: 700; padding: 18px 12px 6px; }
+    .nav-menu { display: flex; flex-direction: column; gap: 6px; }
+    .nav-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 14px; border-radius: 10px; color: #94A3B8;
+      text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.2s;
+    }
+    .nav-item.active {
+      background: linear-gradient(90deg, #1E293B 0%, rgba(100, 127, 188, 0.25) 100%);
+      color: #FFFFFF; border-left: 3px solid #647FBC; font-weight: 600;
+    }
+    .nav-item:hover:not(.active) { background: rgba(255, 255, 255, 0.05); color: #E2E8F0; transform: translateX(3px); }
+    .nav-badge { background: rgba(100, 127, 188, 0.28); color: #91ADC8; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 12px; }
+    .sidebar-footer { border-top: 1px solid rgba(148, 163, 184, 0.14); padding-top: 16px; }
+
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(11, 17, 32, 0.55); z-index: 998; }
+    .sidebar-overlay.show { display: block; }
+
+    .main-wrapper { flex: 1; display: flex; flex-direction: column; overflow-x: hidden; }
+    .topbar {
+      background: #FFFFFF; min-height: 74px; padding: 12px 40px;
+      border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .menu-toggle {
+      display: none; background: #0B1120; color: #FFFFFF; border: none;
+      width: 40px; height: 40px; border-radius: 10px; font-size: 20px;
+      align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+    .org-context span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: #64748B; font-weight: 700; }
+    .org-context strong { font-size: 15px; color: #0F172A; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .role-pill { background: #EEF2FF; color: #162238; border: 1px solid #CBD5E1; padding: 7px 14px; border-radius: 20px; font-size: 12.5px; font-weight: 700; }
+    .avatar { width: 36px; height: 36px; border-radius: 10px; background: #162238; color: #91ADC8; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+
+    .content { padding: 34px 40px; width: 100%; flex: 1; }
+    .page-head { margin-bottom: 22px; }
+    .page-head h1 { font-size: 24px; font-weight: 700; color: #0F172A; }
+    .page-head p { font-size: 14px; color: #64748B; margin-top: 3px; }
+
+    .studio-banner {
+      background: linear-gradient(135deg, #0B1120 0%, #162238 55%, #233858 100%);
+      border-radius: 18px; padding: 26px 32px; color: #FFFFFF; margin-bottom: 24px;
+      box-shadow: 0 10px 24px rgba(11, 17, 32, 0.12); animation: fadeUp 0.45s ease-out;
+    }
+    .banner-tag { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #91ADC8; font-weight: 700; margin-bottom: 6px; display: block; }
+    .studio-banner h2 { font-size: 21px; font-weight: 700; margin-bottom: 6px; }
+    .studio-banner p { font-size: 13.5px; color: #CBD5E1; }
+
+    .review-card {
+      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 18px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); overflow: hidden;
+      animation: fadeUp 0.6s ease-out;
+    }
+    .review-card-header { padding: 20px 26px; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .review-card-header h3 { font-size: 17px; font-weight: 700; color: #0F172A; }
+    .review-card-header span { font-size: 13px; color: #64748B; }
+
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    thead { background: #F8FAFC; border-bottom: 1px solid #E2E8F0; }
+    th { padding: 15px 22px; font-size: 12.5px; font-weight: 700; color: #475569; text-transform: uppercase; }
+    td { padding: 18px 22px; border-bottom: 1px solid #F1F5F9; font-size: 14px; color: #1E293B; vertical-align: middle; }
+    tbody tr:hover { background: #F8FAFC; }
+
+    .requester-name { font-weight: 700; color: #0F172A; display: block; }
+    .requester-role { font-size: 12px; color: #64748B; }
+    .room-main { font-weight: 700; color: #162238; display: block; }
+    .room-slot { font-size: 12.5px; color: #64748B; }
+
+    .reason-input {
+      width: 100%; min-width: 190px; padding: 9px 12px; border: 1px solid #CBD5E1;
+      border-radius: 9px; font-size: 13px; color: #0F172A; outline: none;
+    }
+
+    .action-btns { display: flex; gap: 8px; flex-wrap: nowrap; }
+    .btn-approve { background: #16A34A; color: #FFFFFF; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-reject { background: #FFFFFF; color: #DC2626; border: 1px solid #FECACA; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+    .decided-pill { padding: 5px 12px; border-radius: 20px; font-size: 12.5px; font-weight: 700; }
+    .decided-approved { background: #DCFCE7; color: #15803D; }
+    .decided-rejected { background: #FEE2E2; color: #B91C1C; }
+
+    @media (max-width: 860px) {
+      .sidebar {
+        position: fixed; top: 0; left: 0; bottom: 0; z-index: 999;
+        transform: translateX(-100%); box-shadow: 10px 0 30px rgba(0,0,0,0.35);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .close-sidebar-btn { display: block; }
+      .menu-toggle { display: flex; }
+      .topbar { padding: 14px 18px; }
+      .role-pill { display: none; }
+      .content { padding: 20px 16px; }
+      thead { display: none; }
+      table, tbody, tr, td { display: block; width: 100%; }
+      tr { padding: 16px 20px; border-bottom: 1px solid #E2E8F0; }
+      td { padding: 7px 0; border-bottom: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+      td::before { content: attr(data-label); font-weight: 700; font-size: 12px; color: #64748B; text-transform: uppercase; }
+      .reason-input { max-width: 210px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-overlay" id="overlay" onclick="toggleMenu()"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h2>LabSlot</h2>
+            <span>University Portal</span>
+          </div>
+        </div>
+        <button class="close-sidebar-btn" onclick="toggleMenu()">✕</button>
+      </div>
+
+      <div class="nav-group-label">Student / Faculty</div>
+      <nav class="nav-menu">
+        <a href="rooms.html" class="nav-item"><span>Available Rooms</span><span class="nav-badge" id="roomsCountBadge">4</span></a>
+        <a href="booking_request.html" class="nav-item"><span>Request Booking</span></a>
+        <a href="my_bookings.html" class="nav-item"><span>My Bookings</span><span class="nav-badge" id="bookingsCountBadge">4</span></a>
+      </nav>
+
+      <div class="nav-group-label">Management</div>
+      <nav class="nav-menu">
+        <a href="supervisor_dashboard.html" class="nav-item active"><span>Supervisor Panel</span><span class="nav-badge" id="pendingBadge">1</span></a>
+        <a href="admin_rooms.html" class="nav-item"><span>Admin Rooms CRUD</span></a>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <a href="login.html" class="nav-item"><span>Logout</span></a>
+    </div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+        <div class="org-context">
+          <span>Faculty Facilities Oversight</span>
+          <strong>Computer Labs & Smart Classrooms</strong>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="role-pill">Supervisor Role</span>
+        <div class="avatar">SV</div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <h1>Booking Approvals, neatly organised.</h1>
+        <p>Review pending reservation requests and provide a clear decision reason (FR-4)</p>
+      </div>
+
+      <section class="studio-banner">
+        <span class="banner-tag">Supervisor Command Center</span>
+        <h2>Manage facility requests with clarity.</h2>
+        <p>All pending requests below have passed automatic conflict validation and await your final approval or rejection with a documented reason.</p>
+      </section>
+
+      <section class="review-card">
+        <div class="review-card-header">
+          <h3>Pending Booking Queue</h3>
+          <span>Enter a reason before approving or rejecting each request</span>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Requester</th>
+              <th>Facility & Time Slot</th>
+              <th>Purpose</th>
+              <th>Decision Reason</th>
+              <th>Decision</th>
+            </tr>
+          </thead>
+          <tbody id="pendingQueueBody"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script src="mockData.js"></script>
+  <script>
+    function toggleMenu() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('overlay').classList.toggle('show');
+    }
+
+    function decideBooking(bookingId, decision, inputEl) {
+      const reason = inputEl.value.trim() || (
+        decision === 'approved' ? 'Approved for academic session' : 'Room unavailable due to maintenance'
+      );
+      const state = getLabSlotState();
+      const target = state.bookings.find(b => b.booking_id === bookingId);
+      if (target) {
+        target.status = decision;
+        target.reason = reason;
+        saveLabSlotState(state);
+      }
+      renderQueue();
+    }
+
+    function renderQueue() {
+      const state = getLabSlotState();
+      document.getElementById('roomsCountBadge').textContent = state.rooms.length;
+      document.getElementById('bookingsCountBadge').textContent = state.bookings.length;
+
+      const pendingList = state.bookings.filter(b => b.status === 'pending');
+      document.getElementById('pendingBadge').textContent = pendingList.length;
+
+      const tbody = document.getElementById('pendingQueueBody');
+      tbody.innerHTML = '';
+
+      if (!pendingList.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748B;">No pending booking requests at the moment.</td></tr>';
+        return;
+      }
+
+      pendingList.forEach(b => {
+        const tr = document.createElement('tr');
+
+        const tdReq = document.createElement('td');
+        tdReq.dataset.label = 'Requester';
+        const reqName = document.createElement('span');
+        reqName.className = 'requester-name';
+        reqName.textContent = b.requester_name || 'Student Account #2301';
+        const reqRole = document.createElement('span');
+        reqRole.className = 'requester-role';
+        reqRole.textContent = b.requester_role || 'Student • CS Department';
+        tdReq.append(reqName, reqRole);
+
+        const tdRoom = document.createElement('td');
+        tdRoom.dataset.label = 'Facility & Slot';
+        const rMain = document.createElement('span');
+        rMain.className = 'room-main';
+        rMain.textContent = b.room_name;
+        const rSlot = document.createElement('span');
+        rSlot.className = 'room-slot';
+        rSlot.textContent = `${b.display_date || b.booking_date} • ${b.time_slot || (b.start_time + ' – ' + b.end_time)}`;
+        tdRoom.append(rMain, rSlot);
+
+        const tdPurpose = document.createElement('td');
+        tdPurpose.dataset.label = 'Purpose';
+        tdPurpose.textContent = b.purpose;
+
+        const tdReason = document.createElement('td');
+        tdReason.dataset.label = 'Reason';
+        const reasonInput = document.createElement('input');
+        reasonInput.type = 'text';
+        reasonInput.className = 'reason-input';
+        reasonInput.placeholder = 'Enter approval note or rejection reason...';
+        tdReason.appendChild(reasonInput);
+
+        const tdDec = document.createElement('td');
+        tdDec.dataset.label = 'Decision';
+        const btns = document.createElement('div');
+        btns.className = 'action-btns';
+
+        const btnApp = document.createElement('button');
+        btnApp.className = 'btn-approve';
+        btnApp.textContent = 'Approve';
+        btnApp.onclick = () => decideBooking(b.booking_id, 'approved', reasonInput);
+
+        const btnRej = document.createElement('button');
+        btnRej.className = 'btn-reject';
+        btnRej.textContent = 'Reject';
+        btnRej.onclick = () => decideBooking(b.booking_id, 'rejected', reasonInput);
+
+        btns.append(btnApp, btnRej);
+        tdDec.appendChild(btns);
+
+        tr.append(tdReq, tdRoom, tdPurpose, tdReason, tdDec);
+        tbody.appendChild(tr);
+      });
+    }
+
+    renderQueue();
+  </script>
+</body>
+</html>
