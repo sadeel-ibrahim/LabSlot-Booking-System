@@ -13,3 +13,4 @@
 | **TC-06** | My Bookings (`my_bookings.html`) | `FR-4` | Filter bookings by status (`pending`, `approved`, `rejected`, `cancelled`) or cancel an active booking | Table filters dynamically; cancelling updates booking status to `cancelled` | Pass |
 | **TC-07** | Supervisor Panel (`supervisor_dashboard.html`) | `FR-4` | Enter a decision note/reason and click `Approve` or `Reject` on a pending booking | Booking status updates (`approved` or `rejected`) and the reason becomes visible to the requester | Pass |
 | **TC-08** | Admin Rooms CRUD (`admin_rooms.html`) | `FR-5` | Add a new lab/classroom, edit an existing room's details, or delete a facility | Facilities directory and summary counters (`Total Seats` & room counts) update immediately | Pass |
+| **TC-09** | Backend Validation (`server.js`) | `NFR-5` | Submit invalid IDs, past time slot, or overlapping approved booking | Rejected with `400`/`409` and DB/trigger guard | Pass |
