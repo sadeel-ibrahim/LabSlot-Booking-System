@@ -31,3 +31,9 @@ This repository contains the source code, relational database scripts, test case
    npm install
    npm run seed
    npm start
+
+
+   ### Final Pre-Submission Checklist (Step 5)
+- [x] Working System (MVP): Covers FR-1 to FR-5 & NFR-1 to NFR-5 across 4 core tables (`users`, `rooms`, `bookings`, `approvals`) on a 3-Tier architecture.
+- [x] Quick User Guide: Included in `LabSlot_All_4_Stages_2.pdf` (Step 3).
+- [x] Moodle & GitHub: `README.md` updated, `main` branch current, `dromali123-lang` access verified, Moodle status set to **Submitted**.
