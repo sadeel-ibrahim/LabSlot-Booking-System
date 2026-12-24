@@ -30,7 +30,8 @@ This repository contains the source code, relational database scripts, test case
    ```bash
    npm install
    npm run seed
-   npm start
+   npm start 
+   ```
 
 
    ### Final Pre-Submission Checklist (Step 5)
