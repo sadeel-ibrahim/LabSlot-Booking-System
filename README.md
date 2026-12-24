@@ -3,17 +3,17 @@
 Computer Labs & Smart Classrooms Booking System (MVP) — **Software Engineering (901341) PBL Project**, Team LabSlot.
 
 ## Overview
-This repository contains the source code, relational database scripts, test cases, and documentation for the **LabSlot Booking System** MVP (3-Tier architecture, 4 core tables, `FR-1` to `FR-5`, `NFR-1` to `NFR-5`), including conflict-prevention logic, role-based access control, and frontend user interfaces.
+This repository contains the source code, relational database scripts, test cases, and documentation for the **LabSlot Booking System** MVP (3-Tier architecture, 4 core tables, `FR-1` to `FR-5`, `NFR-1` to `NFR-5`), including booking conflict-prevention logic, role-based access control, and frontend user interfaces.
 
 ## Repository Structure
-- `src/` — Backend entry points (`server.js`, `seed.js`), client state helper (`mockData.js`), and HTML views.
+- `src/` — Backend scripts (`server.js`, `seed.js`), client state helper (`mockData.js`), and HTML views.
 - `database/` — Database schema and SQL scripts (`schema.sql`, `labslot.sql`).
 - `tests/` — Functional and UI test cases (`labslot_test_cases.md`).
 - Root — `package.json`, `README.md`, `.gitignore`.
 
 ## Completed Tasks & Team Roles
-- **Sadeel Ibrahim (Team Leader & Integration):** Created and structured the GitHub repository, managed collaborators and branches, oversaw merges into `main`, and coordinated repository integration and submission.
-- **Arwa (Database & Schema):** Designed and prepared the relational database schema and core tables (`database/schema.sql`, `database/labslot.sql`).
+- **Sadeel Ibrahim (Team Leader & Integration):** Created and organized the GitHub repository, managed collaborators and branches, oversaw merges into `main`, and coordinated repository integration and final submission.
+- **Arwa (Database & Schema):** Designed and prepared the relational database schema and tables (`database/schema.sql`, `database/labslot.sql`).
 - **Balqees (Backend):** Developed the Node.js/Express backend (`src/server.js`, `src/seed.js`, `package.json`), booking conflict-prevention logic, and role-based access control.
 - **Manar (Frontend, Docs & Tests):** Built and structured the frontend screens (`src/*.html`), `src/mockData.js`, and test cases (`tests/labslot_test_cases.md`).
 
@@ -25,7 +25,7 @@ This repository contains the source code, relational database scripts, test case
 
 ## Local Setup Requirements
 1. Start **MySQL** (e.g., via XAMPP) and import **`database/schema.sql`** into phpMyAdmin/MySQL.
-2. Copy `.env.example` to `.env` (if present in your local setup) and configure your database credentials and `JWT_SECRET`.
+2. Copy `.env.example` to `.env` (if present in your local environment) and configure your database credentials and `JWT_SECRET`.
 3. Install dependencies, seed data, and start the backend (`npm start` runs `node src/server.js`):
    ```bash
    npm install
