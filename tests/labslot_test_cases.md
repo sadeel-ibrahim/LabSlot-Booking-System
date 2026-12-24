@@ -14,3 +14,5 @@
 | **TC-07** | Supervisor Panel (`supervisor_dashboard.html`) | `FR-4` | Enter a decision note/reason and click `Approve` or `Reject` on a pending booking | Booking status updates (`approved` or `rejected`) and the reason becomes visible to the requester | Pass |
 | **TC-08** | Admin Rooms CRUD (`admin_rooms.html`) | `FR-5` | Add a new lab/classroom, edit an existing room's details, or delete a facility | Facilities directory and summary counters (`Total Seats` & room counts) update immediately | Pass |
 | **TC-09** | Backend Validation (`server.js`) | `NFR-5` | Submit invalid IDs, past time slot, or overlapping approved booking | Rejected with `400`/`409` and DB/trigger guard | Pass |
+
+- **NFR-5 (Stability & Verification):** Verified core MVP flows (FR-1 to FR-5) across the 4 tables (`users`, `rooms`, `bookings`, `approvals`) without console/API errors or out-of-scope regressions; linked to Step 2 Verification Matrix in `LabSlot_All_4_Stages_2.pdf`.
